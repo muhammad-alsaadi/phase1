@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase1 Dashboard</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Tahoma', sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+    header {
+      background: linear-gradient(135deg, #4CAF50, #2E7D32);
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+    header h1 { margin: 0; font-size: 1.8rem; }
+    #progressBar {
+      width: 80%;
+      margin: 1rem auto;
+      height: 20px;
+      background: #ddd;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    #progressBar div {
+      height: 100%;
+      background: #76ff03;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .week-card {
+      background: white;
+      margin: 1rem;
+      padding: 1rem;
+      border-radius: 15px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    .week-card h2 { margin-top: 0; }
+    ul { list-style: none; padding: 0; }
+    li { margin: 0.5rem 0; }
+    label { cursor: pointer; }
+    small { display: block; color: #555; margin-right: 25px; }
+  </style>
+</head>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
+<body>
+  <header>
+    <h1>Phase1 – خطة 30 يوم</h1>
+    <div id="progressBar"><div></div></div>
+    <p>تابع تقدمك اليومي عبر الأسابيع</p>
+  </header>
+
+  <main>
+    <div id="weeks"></div>
+  </main>
+
+  <script>
+    const tasks = [
+      { text: 'تمارين رياضية 🏋️‍♂️', note: 'ابدأ بـ10 ضغطات وزيد تدريجياً' },
+      { text: 'المشي/الكارديو 🚶', note: '15 دقيقة يومياً، زد 5 دقائق كل أسبوع' },
+      { text: 'الإقلاع عن الدخان 🚭', note: 'خفف سيجارة كل يوم' },
+      { text: 'التعلم 📚', note: '30 دقيقة يومياً – مهارة جديدة' },
+      { text: 'العمل 💻', note: 'نفذ مهمة عمل واحدة على الأقل' },
+      { text: 'القراءة ✨', note: '10 صفحات من كتاب مفيد' },
+      { text: 'الكتابة 📝', note: 'صفحة يومية عن تقدمك' },
+      { text: 'النوم ⏰', note: 'نم 7–8 ساعات بانتظام' }
+    ];
+
+    const weeksContainer = document.getElementById('weeks');
+    let totalTasks = 30 * tasks.length;
+
+    function loadProgress() {
+      return JSON.parse(localStorage.getItem('phase1Progress') || '{}');
+    }
+
+    function saveProgress(data) {
+      localStorage.setItem('phase1Progress', JSON.stringify(data));
+    }
+
+    function updateProgressBar(data) {
+      let done = Object.values(data).filter(v => v).length;
+      let percent = Math.floor((done / totalTasks) * 100);
+      document.querySelector('#progressBar div').style.width = percent + '%';
+    }
+
+    function render() {
+      let progress = loadProgress();
+      weeksContainer.innerHTML = '';
+      for (let w = 1; w <= 4; w++) {
+        let card = document.createElement('div');
+        card.className = 'week-card';
+        card.innerHTML = `<h2>الأسبوع ${w}</h2>`;
+        for (let d = 1; d <= 7; d++) {
+          let dayNum = (w - 1) * 7 + d;
+          let ul = document.createElement('ul');
+          ul.innerHTML = `<h3>اليوم ${dayNum}</h3>`;
+          tasks.forEach((task, idx) => {
+            let id = `day${dayNum}_task${idx}`;
+            let checked = progress[id] ? 'checked' : '';
+            ul.innerHTML += `
+              <li>
+                <input type="checkbox" id="${id}" ${checked}>
+                <label for="${id}">${task.text}</label>
+                <small>${task.note}</small>
+              </li>`;
+          });
+          card.appendChild(ul);
+        }
+        weeksContainer.appendChild(card);
+      }
+      document.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', e => {
+          let data = loadProgress();
+          data[e.target.id] = e.target.checked;
+          saveProgress(data);
+          updateProgressBar(data);
+        });
+      });
+      updateProgressBar(progress);
+    }
+
+    render();
+  </script>
+</body>
+</html>

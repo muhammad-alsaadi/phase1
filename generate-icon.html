@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Generate Phase1 Icon</title>
+  <style>
+    body {
+      display: flex;
+      height: 100vh;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    button:hover { background: #2E7D32; }
+  </style>
+</head>
+<body>
+  <canvas id="iconCanvas" width="512" height="512"></canvas>
+  <button onclick="downloadIcon()">تحميل الأيقونة</button>
+
+  <script>
+    const canvas = document.getElementById('iconCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // خلفية خضراء بتدرج
+    const gradient = ctx.createLinearGradient(0, 0, 512, 512);
+    gradient.addColorStop(0, '#4CAF50');
+    gradient.addColorStop(1, '#2E7D32');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // نص Phase1
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 120px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Phase', 256, 200);
+    ctx.font = 'bold 140px Arial';
+    ctx.fillText('1', 256, 350);
+
+    // زر تحميل
+    function downloadIcon() {
+      const link = document.createElement('a');
+      link.download = 'phase1.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+  </script>
+</body>
+</html>
